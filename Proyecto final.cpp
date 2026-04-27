@@ -2,7 +2,7 @@
 #include <string>
 using namespace std;
 
-// Clase Libro
+// Clase Libro: representa un libro con título, autor, año y si está disponible o no
 class Libro {
 private:
     string titulo;
@@ -11,13 +11,15 @@ private:
     bool disponible;
 
 public:
+    // Constructor: inicializa el libro con los datos que ingresa el usuario
     Libro(string t, string a, int anio) {
         titulo = t;
         autor = a;
         anioPublicacion = anio;
-        disponible = true; // inicialmente disponible
+        disponible = true; // al inicio todos los libros están disponibles
     }
 
+    // Muestra la información del libro en pantalla
     void mostrarInformacion() {
         cout << "Titulo: " << titulo << endl;
         cout << "Autor: " << autor << endl;
@@ -26,34 +28,45 @@ public:
         cout << "-----------------------------" << endl;
     }
 
+    // Cambia el estado del libro a reservado
     void marcarComoReservado() { disponible = false; }
+
+    // Cambia el estado del libro a disponible
     void marcarComoDisponible() { disponible = true; }
 
+    // Devuelve true si el libro está libre
     bool estaDisponible() { return disponible; }
+
+    // Devuelve el título del libro
     string getTitulo() { return titulo; }
 };
 
-// Clase Usuario
+// Clase Usuario: representa a una persona que puede reservar libros
 class Usuario {
 private:
     string nombreUsuario;
     int idUsuario;
 
 public:
+    // Constructor: inicializa el usuario con nombre e ID
     Usuario(string nombre, int id) {
         nombreUsuario = nombre;
         idUsuario = id;
     }
 
+    // Muestra la información del usuario
     void mostrarInformacion() {
         cout << "Usuario: " << nombreUsuario << " | ID: " << idUsuario << endl;
     }
 
+    // Devuelve el ID del usuario
     int getIdUsuario() { return idUsuario; }
+
+    // Devuelve el nombre del usuario
     string getNombreUsuario() { return nombreUsuario; }
 };
 
-// Clase Reserva
+// Clase Reserva: une un libro con un usuario y guarda la fecha de la reserva
 class Reserva {
 private:
     int idReserva;
@@ -62,6 +75,7 @@ private:
     string fechaReserva;
 
 public:
+    // Constructor: crea una reserva con los datos dados
     Reserva(int id, Libro* libro, Usuario* usuario, string fecha) {
         idReserva = id;
         libroReservado = libro;
@@ -69,6 +83,7 @@ public:
         fechaReserva = fecha;
     }
 
+    // Muestra los detalles de la reserva
     void mostrarDetallesReserva() {
         cout << "ID Reserva: " << idReserva << endl;
         cout << "Fecha: " << fechaReserva << endl;
@@ -82,21 +97,52 @@ public:
 
 // Programa principal
 int main() {
-    // Inicializacion con otros libros
-    Libro libro1("La Metamorfosis", "Franz Kafka", 1915);
-    Libro libro2("Orgullo y Prejuicio", "Jane Austen", 1813);
+    // Aquí pedimos al usuario que ingrese los datos de los libros
+    string titulo1, autor1, titulo2, autor2;
+    int anio1, anio2;
 
-    Usuario usuario1("Luis Herrera", 1);
-    Usuario usuario2("Maria Lopez", 2);
+    cout << "Ingrese datos del primer libro:\n";
+    cout << "Titulo: "; getline(cin, titulo1);
+    cout << "Autor: "; getline(cin, autor1);
+    cout << "Anio: "; cin >> anio1;
+    cin.ignore();
 
-    int contadorReservas = 0;
+    cout << "\nIngrese datos del segundo libro:\n";
+    cout << "Titulo: "; getline(cin, titulo2);
+    cout << "Autor: "; getline(cin, autor2);
+    cout << "Anio: "; cin >> anio2;
+    cin.ignore();
 
-    // Mostrar estado inicial
-    cout << "Estado inicial de los libros:" << endl;
+    // Creamos los objetos Libro con los datos ingresados
+    Libro libro1(titulo1, autor1, anio1);
+    Libro libro2(titulo2, autor2, anio2);
+
+    // Ahora pedimos los datos de los usuarios
+    string nombreU1, nombreU2;
+    int idU1, idU2;
+
+    cout << "\nIngrese datos del primer usuario:\n";
+    cout << "Nombre: "; getline(cin, nombreU1);
+    cout << "ID: "; cin >> idU1;
+    cin.ignore();
+
+    cout << "\nIngrese datos del segundo usuario:\n";
+    cout << "Nombre: "; getline(cin, nombreU2);
+    cout << "ID: "; cin >> idU2;
+    cin.ignore();
+
+    // Creamos los objetos Usuario
+    Usuario usuario1(nombreU1, idU1);
+    Usuario usuario2(nombreU2, idU2);
+
+    int contadorReservas = 0; // sirve para dar un número único a cada reserva
+
+    // Mostramos el estado inicial de los libros
+    cout << "\nEstado inicial de los libros:\n";
     libro1.mostrarInformacion();
     libro2.mostrarInformacion();
 
-    // Funcionalidad de reserva
+    // Aquí empieza la parte de reservar un libro
     cout << "Ingrese el titulo del libro a reservar: ";
     string tituloReserva;
     getline(cin, tituloReserva);
@@ -106,6 +152,7 @@ int main() {
     cin >> idUsuario;
     cin.ignore();
 
+    // Buscamos si el libro y el usuario existen
     Libro* libroSeleccionado = nullptr;
     if (tituloReserva == libro1.getTitulo()) libroSeleccionado = &libro1;
     else if (tituloReserva == libro2.getTitulo()) libroSeleccionado = &libro2;
@@ -114,6 +161,7 @@ int main() {
     if (idUsuario == usuario1.getIdUsuario()) usuarioSeleccionado = &usuario1;
     else if (idUsuario == usuario2.getIdUsuario()) usuarioSeleccionado = &usuario2;
 
+    // Si todo es válido, se hace la reserva
     if (libroSeleccionado != nullptr && usuarioSeleccionado != nullptr) {
         if (libroSeleccionado->estaDisponible()) {
             contadorReservas++;
@@ -128,7 +176,7 @@ int main() {
         cout << "Datos invalidos.\n";
     }
 
-    // Cancelacion/Devolucion
+    // Parte de devolución de libros
     cout << "\nIngrese el titulo del libro a devolver: ";
     string tituloDevolver;
     getline(cin, tituloDevolver);
@@ -138,13 +186,11 @@ int main() {
 
     cout << "El libro ha sido liberado.\n";
 
-    // Estado final
+    // Estado final de los libros después de la devolución
     cout << "\nEstado actual de los libros:\n";
     libro1.mostrarInformacion();
     libro2.mostrarInformacion();
 
     return 0;
-}
-
 }
 
